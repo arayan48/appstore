@@ -11,6 +11,7 @@ services:
     mem_limit: 5g
     environment:
       TZ: Europe/Paris
+      GITLAB_ROOT_PASSWORD: ChangeMe-GitLab-2026!
       GITLAB_OMNIBUS_CONFIG: |
         external_url 'http://192.168.1.241:8085'
         nginx['listen_port'] = 80
@@ -61,6 +62,10 @@ services:
         target: /var/opt/gitlab
     x-casaos:
       envs:
+        - container: GITLAB_ROOT_PASSWORD
+          description:
+            en_US: Initial root password (min. 8 characters, used only on first start; change it before installing or right after login)
+            fr_FR: Mot de passe root initial (8 caractères min., utilisé uniquement au premier démarrage ; à modifier avant d'installer ou juste après la connexion)
         - container: GITLAB_OMNIBUS_CONFIG
           description:
             en_US: Constrained GitLab Omnibus configuration (change external_url when exposing through a Cloudflare tunnel)
@@ -105,8 +110,8 @@ x-casaos:
     fr_FR: GitLab Community Edition réglé pour un usage solo (3,5 à 5 Go de RAM max, Prometheus désactivé, Puma et Sidekiq réduits, écritures disque PostgreSQL lissées).
   tips:
     before_install:
-      en_US: 'First boot takes 3 to 10 minutes. Retrieve the initial root password with "docker exec gitlab grep Password: /etc/gitlab/initial_root_password", then disable public sign-ups in Admin > Settings > General.'
-      fr_FR: 'Le premier démarrage prend 3 à 10 minutes. Récupère le mot de passe root initial avec "docker exec gitlab grep Password: /etc/gitlab/initial_root_password", puis désactive les inscriptions dans Admin > Settings > General.'
+      en_US: 'Change GITLAB_ROOT_PASSWORD before installing (or right after first login as root). First boot takes 3 to 10 minutes. Disable public sign-ups in Admin > Settings > General.'
+      fr_FR: 'Modifie GITLAB_ROOT_PASSWORD avant d''installer (ou juste après ta première connexion avec root). Le premier démarrage prend 3 à 10 minutes. Désactive ensuite les inscriptions dans Admin > Settings > General.'
   author: arayan48
   developer: GitLab
   category: Developer
