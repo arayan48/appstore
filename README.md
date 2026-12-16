@@ -11,6 +11,7 @@ modification de `main`.
 | [Kan](https://github.com/kanbn/kan) | Tableaux kanban, alternative à Trello | 8096 |
 | Mi Box Helper | Garde le moniteur de la Mi Box en direct après un redémarrage | — |
 | [home-web](https://github.com/arayan48/home-web) | Page d’accueil : recherche, liens, stats des machines (avec Beszel) | 8090, 8091 |
+| [GitLab CE](https://about.gitlab.com/) | Dépôts Git auto-hébergés en mode solo allégé | 8085, 2224 |
 
 ## Ajouter le store à ZimaOS
 

@@ -1,0 +1,119 @@
+name: gitlab-ce
+
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:19.6.4-ce.0
+    container_name: gitlab
+    hostname: gitlab.local
+    restart: unless-stopped
+    network_mode: bridge
+    shm_size: 256m
+    mem_limit: 5g
+    environment:
+      TZ: Europe/Paris
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://192.168.1.241:8085'
+        nginx['listen_port'] = 80
+        nginx['listen_https'] = false
+        gitlab_rails['gitlab_shell_ssh_port'] = 2224
+
+        puma['worker_processes'] = 0
+        puma['min_threads'] = 1
+        puma['max_threads'] = 4
+
+        sidekiq['min_concurrency'] = 1
+        sidekiq['max_concurrency'] = 5
+
+        postgresql['shared_buffers'] = "256MB"
+        postgresql['max_worker_processes'] = 4
+        postgresql['checkpoint_completion_target'] = 0.9
+
+        gitlab_rails['env'] = {
+          'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000'
+        }
+        gitaly['env'] = {
+          'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000'
+        }
+
+        prometheus_monitoring['enable'] = false
+        gitlab_kas['enable'] = false
+        registry['enable'] = false
+        gitlab_rails['usage_ping_enabled'] = false
+
+        logging['svlogd_size'] = 20 * 1024 * 1024
+        logging['svlogd_num'] = 3
+    ports:
+      - target: 80
+        published: "8085"
+        protocol: tcp
+      - target: 22
+        published: "2224"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/gitlab/config
+        target: /etc/gitlab
+      - type: bind
+        source: /DATA/AppData/gitlab/logs
+        target: /var/log/gitlab
+      - type: bind
+        source: /DATA/AppData/gitlab/data
+        target: /var/opt/gitlab
+    x-casaos:
+      envs:
+        - container: GITLAB_OMNIBUS_CONFIG
+          description:
+            en_US: Constrained GitLab Omnibus configuration (change external_url when exposing through a Cloudflare tunnel)
+            fr_FR: Configuration GitLab Omnibus allégée (change external_url lors du passage sur un tunnel Cloudflare)
+      ports:
+        - container: "80"
+          description:
+            en_US: Web UI
+            fr_FR: Interface web
+        - container: "22"
+          description:
+            en_US: Git SSH
+            fr_FR: Git SSH
+      volumes:
+        - container: /etc/gitlab
+          description:
+            en_US: GitLab configuration
+            fr_FR: Configuration GitLab
+        - container: /var/log/gitlab
+          description:
+            en_US: GitLab logs
+            fr_FR: Journaux GitLab
+        - container: /var/opt/gitlab
+          description:
+            en_US: Repositories and database
+            fr_FR: Dépôts Git et base de données
+
+x-casaos:
+  id: io.github.arayan48.gitlab-ce
+  main: gitlab
+  index: /
+  port_map: "8085"
+  scheme: http
+  icon: https://raw.githubusercontent.com/arayan48/appstore/main/Apps/GitLabCE/icon.svg
+  title:
+    en_US: GitLab CE
+  tagline:
+    en_US: Self-hosted Git repositories and DevOps platform (solo mode)
+    fr_FR: Dépôts Git auto-hébergés avec interface GitLab (mode solo allégé)
+  description:
+    en_US: GitLab Community Edition tuned for single-user self-hosting (3.5 to 5 GB RAM max, Prometheus disabled, reduced Puma and Sidekiq footprint, smoothed PostgreSQL disk writes).
+    fr_FR: GitLab Community Edition réglé pour un usage solo (3,5 à 5 Go de RAM max, Prometheus désactivé, Puma et Sidekiq réduits, écritures disque PostgreSQL lissées).
+  tips:
+    before_install:
+      en_US: 'First boot takes 3 to 10 minutes. Retrieve the initial root password with "docker exec gitlab grep Password: /etc/gitlab/initial_root_password", then disable public sign-ups in Admin > Settings > General.'
+      fr_FR: 'Le premier démarrage prend 3 à 10 minutes. Récupère le mot de passe root initial avec "docker exec gitlab grep Password: /etc/gitlab/initial_root_password", puis désactive les inscriptions dans Admin > Settings > General.'
+  author: arayan48
+  developer: GitLab
+  category: Developer
+  architectures:
+    - amd64
+  version: "19.6.4"
+  update_at: "2026-12-16"
+  website: https://about.gitlab.com/
+  repo: https://gitlab.com/gitlab-org/gitlab
+  docs: https://docs.gitlab.com/ee/install/docker/
