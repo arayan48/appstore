@@ -8,7 +8,10 @@ services:
     restart: unless-stopped
     network_mode: bridge
     shm_size: 256m
-    mem_limit: 5g
+    deploy:
+      resources:
+        reservations:
+          memory: 4096M
     environment:
       TZ: Europe/Paris
       GITLAB_ROOT_PASSWORD: ChangeMe-GitLab-2026!
@@ -17,32 +20,6 @@ services:
         nginx['listen_port'] = 80
         nginx['listen_https'] = false
         gitlab_rails['gitlab_shell_ssh_port'] = 2224
-
-        puma['worker_processes'] = 0
-        puma['min_threads'] = 1
-        puma['max_threads'] = 4
-
-        sidekiq['min_concurrency'] = 1
-        sidekiq['max_concurrency'] = 5
-
-        postgresql['shared_buffers'] = "256MB"
-        postgresql['max_worker_processes'] = 4
-        postgresql['checkpoint_completion_target'] = 0.9
-
-        gitlab_rails['env'] = {
-          'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000'
-        }
-        gitaly['env'] = {
-          'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000'
-        }
-
-        prometheus_monitoring['enable'] = false
-        gitlab_kas['enable'] = false
-        registry['enable'] = false
-        gitlab_rails['usage_ping_enabled'] = false
-
-        logging['svlogd_size'] = 20 * 1024 * 1024
-        logging['svlogd_num'] = 3
     ports:
       - target: 80
         published: "8085"
@@ -68,8 +45,8 @@ services:
             fr_FR: Mot de passe root initial (8 caractères min., utilisé uniquement au premier démarrage ; à modifier avant d'installer ou juste après la connexion)
         - container: GITLAB_OMNIBUS_CONFIG
           description:
-            en_US: Constrained GitLab Omnibus configuration (change external_url when exposing through a Cloudflare tunnel)
-            fr_FR: Configuration GitLab Omnibus allégée (change external_url lors du passage sur un tunnel Cloudflare)
+            en_US: GitLab Omnibus configuration (update external_url if you expose GitLab behind a reverse proxy or Cloudflare tunnel)
+            fr_FR: Configuration GitLab Omnibus (modifie external_url si tu exposes GitLab derrière un reverse proxy ou un tunnel Cloudflare)
       ports:
         - container: "80"
           description:
@@ -100,18 +77,29 @@ x-casaos:
   port_map: "8085"
   scheme: http
   icon: https://raw.githubusercontent.com/arayan48/appstore/main/Apps/GitLabCE/icon.svg
+  thumbnail: https://raw.githubusercontent.com/arayan48/appstore/main/Apps/GitLabCE/screenshot-1.png
+  screenshot_link:
+    - https://raw.githubusercontent.com/arayan48/appstore/main/Apps/GitLabCE/screenshot-1.png
+    - https://raw.githubusercontent.com/arayan48/appstore/main/Apps/GitLabCE/screenshot-2.png
+    - https://raw.githubusercontent.com/arayan48/appstore/main/Apps/GitLabCE/screenshot-3.png
   title:
     en_US: GitLab CE
   tagline:
-    en_US: Self-hosted Git repositories and DevOps platform (solo mode)
-    fr_FR: Dépôts Git auto-hébergés avec interface GitLab (mode solo allégé)
+    en_US: Self-hosted Git repository manager and DevSecOps platform
+    fr_FR: Plateforme DevSecOps complète et hébergement de dépôts Git auto-hébergé
   description:
-    en_US: GitLab Community Edition tuned for single-user self-hosting (3.5 to 5 GB RAM max, Prometheus disabled, reduced Puma and Sidekiq footprint, smoothed PostgreSQL disk writes).
-    fr_FR: GitLab Community Edition réglé pour un usage solo (3,5 à 5 Go de RAM max, Prometheus désactivé, Puma et Sidekiq réduits, écritures disque PostgreSQL lissées).
+    en_US: |
+      GitLab Community Edition (CE) is a complete open-source DevSecOps platform delivered as a single application.
+
+      Host your Git repositories on your own server with full access to code review and Merge Requests, issue tracking and Kanban boards, built-in CI/CD pipelines, wikis, snippets, and package/container registries.
+    fr_FR: |
+      GitLab Community Edition (CE) est une plateforme DevSecOps open-source complète réunie dans une seule application.
+
+      Hébergez vos dépôts Git sur votre propre serveur avec gestion des Merge Requests et revues de code, suivi des tickets et tableaux Kanban, pipelines CI/CD intégrés, wikis, snippets et registres de paquets.
   tips:
     before_install:
-      en_US: 'Change GITLAB_ROOT_PASSWORD before installing (or right after first login as root). First boot takes 3 to 10 minutes. Disable public sign-ups in Admin > Settings > General.'
-      fr_FR: 'Modifie GITLAB_ROOT_PASSWORD avant d''installer (ou juste après ta première connexion avec root). Le premier démarrage prend 3 à 10 minutes. Désactive ensuite les inscriptions dans Admin > Settings > General.'
+      en_US: 'Change GITLAB_ROOT_PASSWORD before installing (or right after first login as root). First boot takes a few minutes while services initialize.'
+      fr_FR: 'Modifie GITLAB_ROOT_PASSWORD avant d''installer (ou juste après ta première connexion avec root). Le premier démarrage prend quelques minutes le temps d''initialiser les services.'
   author: arayan48
   developer: GitLab
   category: Developer
@@ -119,6 +107,10 @@ x-casaos:
     - amd64
   version: "19.6.4"
   update_at: "2026-12-16"
+  release_notes:
+    en_US: https://about.gitlab.com/releases/categories/releases/
+    fr_FR: https://about.gitlab.com/releases/categories/releases/
   website: https://about.gitlab.com/
   repo: https://gitlab.com/gitlab-org/gitlab
-  docs: https://docs.gitlab.com/ee/install/docker/
+  support: https://forum.gitlab.com/
+  docs: https://docs.gitlab.com/
